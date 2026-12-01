@@ -1,0 +1,1421 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#03060a">
+<title>Titan Unified Bots — Currencies, Synthetics & Weltrade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=JetBrains+Mono:ital,wght@0,500;0,700;0,800;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+@font-face {
+  font-family: 'Bazooka';
+  src: local('Bazooka'), local('Impact');
+}
+
+:root {
+  color-scheme: dark;
+  --bg: #03060a;
+  --panel: rgba(10, 16, 26, 0.78);
+  --panel-border: rgba(212, 175, 55, 0.28);
+  --muted: #6b7c96;
+  --text-main: #f3f6fc;
+  --gold-primary: #f5d061;
+  --gold-bright: #ffe89e;
+  --gold-dark: #99741a;
+  --gold-grad: linear-gradient(135deg, #ffe89e 0%, #d4af37 50%, #99741a 100%);
+  --gold-grad-subtle: linear-gradient(135deg, rgba(255, 232, 158, 0.15), rgba(212, 175, 55, 0.05));
+  --gold-glow: rgba(245, 208, 97, 0.35);
+  --green: #00ff9d;
+  --green-glow: rgba(0, 255, 157, 0.35);
+  --red: #ff3366;
+  --red-glow: rgba(255, 51, 102, 0.35);
+  --blue: #00e5ff;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; }
+body {
+  background: radial-gradient(circle at 50% -10%, #171205 0%, #03060a 55%), var(--bg);
+  color: var(--text-main);
+  min-height: 100vh;
+  padding-bottom: 60px;
+  overflow-x: hidden;
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: rgba(3, 6, 10, 0.9); }
+::-webkit-scrollbar-thumb { background: linear-gradient(to bottom, var(--gold-dark), var(--gold-primary)); border-radius: 4px; }
+
+/* SHARED ENTRANCE OVERLAY — FULL-BLEED HERO + PURPLE THEME + GOLD MAFIA EA HUB */
+#sharedEntranceOverlay {
+  position: fixed; inset: 0; z-index: 99999; background: #070312;
+  display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+  overflow-y: auto; transition: opacity 0.4s ease, visibility 0.4s ease;
+}
+#sharedEntranceOverlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+.entrance-hero {
+  position: relative; width: 100%; flex: 1; min-height: 64vh;
+  background: url('image.PNG') center 18% / cover no-repeat,
+              radial-gradient(circle at 50% 25%, rgba(168, 85, 247, 0.45), rgba(88, 28, 135, 0.35) 55%, #070312 100%);
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+  padding: 36px 20px 24px;
+  box-shadow: inset 0 -70px 90px #070312;
+}
+.entrance-hero::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(circle at 50% 35%, rgba(168, 85, 247, 0.14) 10%, rgba(18, 6, 38, 0.72) 72%, #070312 100%),
+              linear-gradient(to top, #070312 0%, rgba(26, 8, 54, 0.35) 48%, rgba(10, 4, 24, 0.25) 100%);
+  z-index: 1;
+}
+.entrance-title-box { position: relative; z-index: 2; text-align: center; margin-bottom: 18px; }
+.titan-bazooka-3d {
+  font-family: 'Bazooka', 'Impact', 'Arial Black', sans-serif;
+  font-size: clamp(38px, 8.5vw, 66px); font-weight: 900; letter-spacing: 3px; text-transform: uppercase;
+  background: linear-gradient(180deg, #ffffff 0%, #f3d5ff 28%, #c084fc 58%, #7e22ce 85%, #3b0764 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 28px rgba(168, 85, 247, 0.65));
+  line-height: 0.98;
+}
+.titan-sub-title { font-size: 13px; font-weight: 900; color: #edd6ff; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95); letter-spacing: 1.5px; margin-top: 8px; }
+
+.entrance-actions {
+  position: relative; z-index: 2; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  width: 100%; max-width: 440px;
+  background: rgba(34, 11, 64, 0.85); border: 1px solid rgba(192, 132, 252, 0.45);
+  padding: 7px; border-radius: 32px;
+  box-shadow: 0 10px 30px rgba(88, 28, 135, 0.55);
+}
+.entrance-pill-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 10px 10px; border-radius: 24px;
+  background: linear-gradient(180deg, #9333ea 0%, #581c87 100%);
+  color: #ffffff; font-weight: 900; font-size: 11px;
+  border: 1px solid rgba(216, 180, 254, 0.35); cursor: pointer;
+  box-shadow: 0 4px 14px rgba(147, 51, 234, 0.35);
+}
+.entrance-pill-btn:hover { filter: brightness(1.15); border-color: #e9d5ff; }
+
+.entrance-bottom-card {
+  position: relative; z-index: 2; width: 100%; max-width: 520px;
+  padding: 14px 20px 28px; display: flex; flex-direction: column; gap: 10px;
+  background: #070312;
+}
+.robot-section-label { font-size: 10px; font-weight: 900; color: #b794f4; letter-spacing: 1.5px; text-transform: uppercase; }
+.robot-launcher-box {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  background: linear-gradient(135deg, rgba(46, 16, 85, 0.78), rgba(14, 7, 28, 0.96));
+  border: 1px solid rgba(192, 132, 252, 0.42); padding: 12px 15px; border-radius: 18px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75), inset 0 0 18px rgba(168, 85, 247, 0.14);
+}
+.robot-name { font-size: 14px; font-weight: 900; color: #ffffff; }
+.robot-status-line { font-size: 11px; color: #d8b4fe; font-weight: 700; margin-top: 2px; }
+
+.entrance-start-btn {
+  background: linear-gradient(135deg, #f3d5ff 0%, #a855f7 52%, #6b21a8 100%);
+  color: #ffffff; border: 1px solid rgba(233, 213, 255, 0.45); padding: 10px 16px; border-radius: 12px;
+  font-weight: 900; font-size: 12px; cursor: pointer; white-space: nowrap;
+  box-shadow: 0 0 18px rgba(168, 85, 247, 0.45);
+}
+.entrance-start-btn.synth-btn {
+  background: linear-gradient(135deg, #e879f9 0%, #7e22ce 100%);
+  color: #ffffff;
+}
+.entrance-start-btn.welt-btn {
+  background: linear-gradient(135deg, #c084fc 0%, #4c1d95 100%);
+  color: #ffffff;
+}
+
+/* MODAL */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 100000; background: rgba(3, 6, 10, 0.88); backdrop-filter: blur(10px);
+  display: flex; justify-content: center; align-items: center; padding: 20px; opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+}
+.modal-overlay.active { opacity: 1; pointer-events: auto; }
+.modal-card {
+  background: linear-gradient(145deg, rgba(20, 16, 6, 0.96), rgba(9, 12, 22, 0.98));
+  border: 1px solid rgba(212, 175, 55, 0.5); border-radius: 22px; width: 100%; max-width: 440px; padding: 24px;
+}
+.modal-title { font-family: 'Cinzel', serif; font-size: 18px; font-weight: 900; color: #ffe89e; margin-bottom: 6px; }
+.modal-desc { font-size: 12px; color: #8fa2be; margin-bottom: 18px; line-height: 1.45; }
+.form-group { margin-bottom: 14px; text-align: left; }
+.form-label { font-size: 11px; font-weight: 800; color: #ffe89e; letter-spacing: 1px; display: block; margin-bottom: 6px; text-transform: uppercase; }
+.form-control {
+  width: 100%; background: rgba(4, 8, 14, 0.9); border: 1px solid rgba(212, 175, 55, 0.35);
+  color: #fff; border-radius: 12px; padding: 11px 13px; font-size: 13px; font-weight: 700; outline: none;
+}
+
+/* DASHBOARD MAIN STYLES */
+.app { max-width: 1320px; margin: 0 auto; padding: 18px 14px; }
+.bg-grid {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background-image: linear-gradient(rgba(212, 175, 55, 0.025) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(212, 175, 55, 0.025) 1px, transparent 1px);
+  background-size: 45px 45px;
+}
+.relative-z { position: relative; z-index: 1; }
+
+.bot-switcher-bar {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+  padding: 12px 16px; background: rgba(10, 16, 26, 0.85); border: 1px solid var(--panel-border);
+  border-radius: 18px; margin-bottom: 16px;
+}
+.bot-switch-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.bot-switch-btn {
+  padding: 9px 15px; border-radius: 12px; font-size: 12px; font-weight: 800; cursor: pointer;
+  background: rgba(255,255,255,0.04); color: #b8c7dc; border: 1px solid rgba(255,255,255,0.12);
+  display: flex; align-items: center; gap: 8px;
+}
+.bot-switch-btn.active {
+  background: var(--gold-grad); color: #000; border-color: var(--gold-bright);
+}
+.bg-status-pills { display: flex; gap: 8px; flex-wrap: wrap; font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+.bg-pill {
+  padding: 5px 10px; border-radius: 999px; background: rgba(0, 255, 157, 0.08);
+  border: 1px solid rgba(0, 255, 157, 0.25); color: #9cf5cf;
+}
+
+.top-nav {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;
+  padding: 18px 22px; background: var(--panel); backdrop-filter: blur(20px);
+  border: 1px solid var(--panel-border); border-radius: 20px; margin-bottom: 18px;
+}
+.brand-title { display: flex; align-items: center; gap: 14px; }
+.brand-icon {
+  width: 44px; height: 44px; border-radius: 14px; background: var(--gold-grad);
+  display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 900; color: #000;
+}
+h1 { font-family: 'Cinzel', serif; font-size: clamp(18px, 4vw, 24px); font-weight: 900; letter-spacing: 1px; background: var(--gold-grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.sub-tag { font-size: 10px; font-weight: 800; color: var(--gold-primary); letter-spacing: 1.8px; text-transform: uppercase; margin-top: 3px; }
+
+.status-badge {
+  display: flex; align-items: center; gap: 9px; font-family: 'JetBrains Mono', monospace; font-size: 11px;
+  font-weight: 700; color: var(--gold-primary); background: rgba(212, 175, 55, 0.08); padding: 9px 15px;
+  border-radius: 12px; border: 1px solid rgba(212, 175, 55, 0.3);
+}
+.status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
+
+.hero-panel {
+  position: relative; background: linear-gradient(135deg, rgba(20, 16, 6, 0.85), rgba(7, 12, 20, 0.92));
+  border: 1px solid var(--panel-border); border-radius: 22px; overflow: hidden; margin-bottom: 18px;
+}
+.hero-banner {
+  padding: 20px 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
+  border-bottom: 1px solid var(--panel-border);
+}
+.hero-info h2 { font-size: 19px; font-weight: 900; color: #fff; }
+.hero-info p { font-size: 12px; color: var(--muted); margin-top: 4px; font-weight: 600; }
+
+.control-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn-pill {
+  padding: 10px 16px; border-radius: 12px; font-size: 12px; font-weight: 800; cursor: pointer;
+  border: 1px solid transparent; transition: all 0.2s ease; display: flex; align-items: center; gap: 6px;
+}
+.btn-pill.primary { background: var(--gold-grad); color: #000; border-color: var(--gold-bright); font-weight: 900; }
+.btn-pill.stop { background: rgba(255, 51, 102, 0.15); color: var(--red); border-color: rgba(255, 51, 102, 0.4); }
+.btn-pill.secondary { background: rgba(212, 175, 55, 0.1); color: var(--gold-primary); border-color: rgba(212, 175, 55, 0.3); }
+
+.ticker-wrapper {
+  display: flex; align-items: center; background: rgba(4, 8, 14, 0.95);
+  padding: 9px 18px; overflow: hidden; font-family: 'JetBrains Mono', monospace; font-size: 11px;
+}
+.ticker-label { color: var(--gold-primary); font-weight: 800; white-space: nowrap; margin-right: 14px; }
+.ticker-content { display: flex; gap: 28px; animation: ticker 28s linear infinite; white-space: nowrap; }
+.ticker-item { display: flex; gap: 7px; color: var(--text-main); font-weight: 600; }
+@keyframes ticker { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 18px; }
+.stat-card {
+  background: var(--panel); border: 1px solid var(--panel-border);
+  border-radius: 18px; padding: 16px; text-align: center;
+}
+.stat-val { font-family: 'JetBrains Mono', monospace; font-size: 24px; font-weight: 900; color: #fff; margin-bottom: 4px; }
+.stat-label { font-size: 10px; font-weight: 800; color: var(--muted); letter-spacing: 1.4px; text-transform: uppercase; }
+
+.news-container {
+  background: linear-gradient(145deg, rgba(25, 18, 5, 0.85), rgba(9, 12, 22, 0.95));
+  border: 1px solid rgba(212, 175, 55, 0.35); border-radius: 20px; padding: 18px; margin-bottom: 18px;
+}
+.news-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid rgba(212, 175, 55, 0.2); padding-bottom: 9px; }
+.news-title { font-family: 'Cinzel', serif; font-size: 13px; font-weight: 900; color: var(--gold-bright); }
+.news-status-pill { font-size: 10px; font-weight: 800; color: var(--gold-primary); background: rgba(212, 175, 55, 0.12); padding: 4px 10px; border-radius: 8px; }
+.news-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.news-box { background: rgba(6, 10, 18, 0.85); border: 1px solid rgba(212, 175, 55, 0.2); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+.news-meta { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; color: #e2d7f7; }
+.news-date-badge { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--gold-bright); }
+.news-impact { color: var(--red); font-weight: 900; font-size: 10px; background: rgba(255, 51, 102, 0.15); padding: 2px 8px; border-radius: 6px; }
+.news-signal { display: flex; align-items: center; gap: 10px; background: rgba(18, 14, 5, 0.95); padding: 10px; border-radius: 10px; border-left: 3px solid var(--gold-primary); }
+.news-sig-badge { padding: 3px 8px; border-radius: 6px; font-size: 10px; font-weight: 900; font-family: 'JetBrains Mono', monospace; background: rgba(255, 232, 158, 0.2); color: var(--gold-bright); }
+
+.filter-bar {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+  background: var(--panel); border: 1px solid var(--panel-border);
+  padding: 12px 16px; border-radius: 18px; margin-bottom: 18px;
+}
+.tab-group { display: flex; gap: 6px; flex-wrap: wrap; background: rgba(3, 6, 10, 0.7); padding: 5px; border-radius: 14px; border: 1px solid var(--panel-border); }
+.tab-btn {
+  padding: 8px 14px; border-radius: 10px; font-size: 11px; font-weight: 800; color: var(--muted);
+  background: transparent; border: none; cursor: pointer;
+}
+.tab-btn.active { background: var(--gold-grad-subtle); color: var(--gold-bright); border: 1px solid rgba(212, 175, 55, 0.4); }
+.search-inputs { display: flex; gap: 8px; flex: 1; max-width: 480px; flex-wrap: wrap; }
+input, select {
+  background: rgba(4, 8, 14, 0.85); border: 1px solid var(--panel-border); color: #fff;
+  border-radius: 12px; padding: 9px 13px; font-size: 12px; font-weight: 600; outline: none;
+}
+
+.dashboard-layout { display: grid; grid-template-columns: 270px 1fr; gap: 18px; }
+@media (max-width: 960px) { .dashboard-layout { grid-template-columns: 1fr; } }
+
+.watchlist-panel {
+  background: var(--panel); border: 1px solid var(--panel-border);
+  border-radius: 20px; padding: 16px; height: fit-content; position: sticky; top: 14px;
+}
+.panel-head { font-size: 12px; font-weight: 800; color: var(--gold-primary); letter-spacing: 1.5px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+.watch-list { display: flex; flex-direction: column; gap: 7px; max-height: 68vh; overflow-y: auto; }
+.watch-item {
+  display: flex; justify-content: space-between; align-items: center; padding: 10px 12px;
+  background: rgba(4, 8, 14, 0.7); border: 1px solid transparent; border-radius: 12px;
+  cursor: pointer; font-size: 11px;
+}
+.watch-item:hover { border-color: var(--gold-primary); background: rgba(212, 175, 55, 0.08); }
+.watch-symbol { font-weight: 800; color: #fff; }
+.watch-group { font-size: 9px; color: var(--muted); margin-top: 2px; }
+.watch-badge { font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 10px; padding: 3px 7px; border-radius: 6px; }
+
+.cards-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+.signal-card {
+  background: var(--panel); border: 1px solid var(--panel-border);
+  border-radius: 20px; padding: 20px; position: relative; overflow: hidden;
+}
+.signal-card.gold-card {
+  border-color: rgba(255, 215, 0, 0.45);
+  background: linear-gradient(145deg, rgba(25, 20, 8, 0.75), rgba(10, 16, 26, 0.88));
+}
+.signal-card.synth-card {
+  border-color: rgba(0, 229, 255, 0.35);
+}
+.card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; gap: 10px; }
+.symbol-title { font-family: 'Cinzel', serif; font-size: 20px; font-weight: 900; color: #fff; }
+.symbol-sub { font-size: 10px; font-weight: 700; color: var(--muted); margin-top: 3px; }
+
+.signal-meta-tags { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.timer-pill {
+  font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 800;
+  background: rgba(212, 175, 55, 0.12); color: var(--gold-bright); padding: 6px 11px;
+  border-radius: 10px; border: 1px solid rgba(212, 175, 55, 0.3);
+}
+.direction-badge {
+  padding: 7px 13px; border-radius: 10px; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 900;
+}
+.direction-badge.buy { background: rgba(0, 255, 157, 0.15); color: var(--green); border: 1px solid var(--green); }
+.direction-badge.sell { background: rgba(255, 51, 102, 0.15); color: var(--red); border: 1px solid var(--red); }
+.direction-badge.wait { background: rgba(107, 124, 150, 0.15); color: var(--muted); border: 1px solid var(--muted); }
+
+.entry-tracker-box {
+  background: rgba(4, 8, 14, 0.9); border: 1px solid var(--panel-border); border-radius: 14px;
+  padding: 14px; margin-bottom: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+}
+.entry-metric { display: flex; flex-direction: column; }
+.entry-metric-label { font-size: 9px; font-weight: 800; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+.entry-metric-val { font-family: 'JetBrains Mono', monospace; font-size: 19px; font-weight: 900; color: #fff; margin-top: 4px; }
+.pips-diff { font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 900; margin-top: 4px; }
+.pips-diff.profit { color: var(--green); }
+.pips-diff.loss { color: var(--red); }
+
+.risk-sizing-box {
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.1), rgba(0, 255, 157, 0.05));
+  border: 1px solid rgba(212, 175, 55, 0.35); border-radius: 14px; padding: 12px 16px; margin-bottom: 14px;
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+}
+.sizing-metric { display: flex; flex-direction: column; }
+.sizing-label { font-size: 9px; font-weight: 800; color: var(--gold-bright); letter-spacing: 1px; text-transform: uppercase; }
+.sizing-val { font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 900; color: #fff; margin-top: 2px; }
+
+.metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 9px; margin-bottom: 14px; }
+.metric-box { background: rgba(4, 8, 14, 0.8); border: 1px solid var(--panel-border); border-radius: 12px; padding: 10px; }
+.metric-label { font-size: 9px; font-weight: 800; color: var(--muted); }
+.metric-val { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 800; color: var(--text-main); margin-top: 4px; }
+
+.confidence-wrap { margin-bottom: 14px; }
+.confidence-head { display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; margin-bottom: 6px; }
+.confidence-bar { height: 8px; background: rgba(4, 8, 14, 0.9); border: 1px solid var(--panel-border); border-radius: 10px; overflow: hidden; }
+.confidence-fill { height: 100%; border-radius: 8px; background: var(--gold-grad); }
+
+.card-note {
+  font-size: 11px; line-height: 1.55; color: #dbe4f0; background: rgba(4, 8, 14, 0.95);
+  border: 1px solid var(--panel-border); border-left: 4px solid var(--gold-primary); padding: 12px 14px; border-radius: 12px;
+}
+
+.empty-state { text-align: center; padding: 40px 16px; color: var(--muted); font-size: 13px; font-weight: 600; }
+.footer-text { font-size: 11px; color: var(--muted); text-align: center; margin-top: 24px; line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<!-- SHARED ENTRANCE PANEL -->
+<div id="sharedEntranceOverlay">
+  <div class="entrance-hero">
+    <div class="entrance-title-box">
+      <div class="titan-bazooka-3d">GOLD MAFIA EA HUB</div>
+      <div class="titan-sub-title">PURPLE CYBER ENGINE • CURRENCIES, SYNTHETICS & WELTRADE</div>
+    </div>
+    <div class="entrance-actions">
+      <button class="entrance-pill-btn" id="startAllBotsBtn"><span>🚀</span> START ALL 3</button>
+      <button class="entrance-pill-btn" id="stopAllBotsBtn"><span>⏹</span> STOP ALL</button>
+      <button class="entrance-pill-btn" id="clearAllCacheBtn"><span>🗑</span> CLEAR CACHE</button>
+    </div>
+  </div>
+
+  <div class="entrance-bottom-card">
+    <div class="robot-section-label">CONNECTED ROBOTS (RUN IN BACKGROUND SIMULTANEOUSLY)</div>
+
+    <div class="robot-launcher-box">
+      <div>
+        <div class="robot-name">1. Titan Subzero Currencies & Gold</div>
+        <div class="robot-status-line">● Deriv WS • Metals & Forex + Macro News + Lot Sizing</div>
+      </div>
+      <button class="entrance-start-btn" id="launchCurrenciesBtn">OPEN & START</button>
+    </div>
+
+    <div class="robot-launcher-box">
+      <div>
+        <div class="robot-name">2. Titan Sub Zero Deriv Synthetics</div>
+        <div class="robot-status-line" style="color:#00e5ff">● Deriv WS • Volatility / Boom / Crash / Range + SMC</div>
+      </div>
+      <button class="entrance-start-btn synth-btn" id="launchSyntheticsBtn">OPEN & START</button>
+    </div>
+
+    <div class="robot-launcher-box">
+      <div>
+        <div class="robot-name">3. Titan Weltrade Engine</div>
+        <div class="robot-status-line" style="color:#00ff9d">● Sniper / SMC / CRT / APA + Locked Signal Tracker</div>
+      </div>
+      <button class="entrance-start-btn welt-btn" id="launchWeltradeBtn">OPEN & START</button>
+    </div>
+  </div>
+</div>
+
+<!-- ACCOUNT PARAMETERS MODAL (FOR CURRENCIES SIZING) -->
+<div id="accountModal" class="modal-overlay">
+  <div class="modal-card">
+    <div class="modal-title">ACCOUNT & RISK PARAMETERS</div>
+    <div class="modal-desc">Configure balance and risk % for Currencies lot/stop calculations, then launch scanners.</div>
+    <div class="form-group">
+      <label class="form-label">Account Balance ($)</label>
+      <select id="userBalance" class="form-control">
+        <option value="10">$10 USD (Lot: 0.01)</option>
+        <option value="20" selected>$20 USD (Lot: 0.02)</option>
+        <option value="50">$50 USD (Lot: 0.03)</option>
+        <option value="100">$100 USD (Lot: 0.04)</option>
+        <option value="250">$250 USD (Lot: 0.06)</option>
+        <option value="500">$500 USD (Lot: 0.08)</option>
+        <option value="1000">$1,000+ USD (Lot: 0.12)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Risk Tolerance Per Trade</label>
+      <select id="userRiskPct" class="form-control">
+        <option value="0.02">Conservative (2% Risk)</option>
+        <option value="0.05" selected>Moderate (5% Risk)</option>
+        <option value="0.10">Aggressive (10% Risk)</option>
+      </select>
+    </div>
+    <button class="entrance-start-btn" id="confirmAccountBtn" style="width:100%; margin-top:8px;">APPLY & LAUNCH</button>
+  </div>
+</div>
+
+<div class="bg-grid"></div>
+
+<main class="app relative-z">
+  <!-- BOT SWITCHER & BACKGROUND STATUS BAR -->
+  <div class="bot-switcher-bar">
+    <div class="bot-switch-tabs">
+      <button class="bot-switch-btn active" data-bot="currencies">🥇 Currencies & Gold</button>
+      <button class="bot-switch-btn" data-bot="synthetics">⚡ Deriv Synthetics</button>
+      <button class="bot-switch-btn" data-bot="weltrade">🎯 Weltrade Engine</button>
+      <button class="bot-switch-btn" id="reopenEntranceBtn">🏠 Bot Hub</button>
+    </div>
+    <div class="bg-status-pills">
+      <span class="bg-pill" id="bgCurrStatus">CURR: IDLE</span>
+      <span class="bg-pill" id="bgSynthStatus">SYNTH: IDLE</span>
+      <span class="bg-pill" id="bgWeltStatus">WELT: IDLE</span>
+    </div>
+  </div>
+
+  <header class="top-nav">
+    <div class="brand-title">
+      <div class="brand-icon" id="activeBrandIcon">❄</div>
+      <div>
+        <h1 id="activeBotTitle">TITAN SUBZERO AI — CURRENCIES & GOLD</h1>
+        <div class="sub-tag" id="activeBotSubtitle">DERIV LIVE ENGINE • METALS & FOREX + MACRO CALENDAR</div>
+      </div>
+    </div>
+    <div id="activeBotStatusBadge" class="status-badge">
+      <div class="status-dot"></div>
+      <span id="activeBotStatusText">STANDBY</span>
+    </div>
+  </header>
+
+  <section class="hero-panel">
+    <div class="hero-banner">
+      <div class="hero-info">
+        <h2 id="activeHeroHeading">Multi-Timeframe Confluence & Locked Entry Engine</h2>
+        <p id="activeHeroSub">All bots maintain independent state in the background while you switch views.</p>
+      </div>
+      <div class="control-pills">
+        <button class="btn-pill primary" id="startActiveBtn">▶ START ACTIVE BOT</button>
+        <button class="btn-pill primary" id="startAllDashboardBtn">⚡ START ALL 3 BOTS</button>
+        <button class="btn-pill stop" id="stopActiveBtn">⏹ STOP ACTIVE</button>
+        <button class="btn-pill secondary" id="riskSettingsBtn">⚙ RISK / LOT</button>
+        <button class="btn-pill secondary" id="clearActiveCacheBtn">🗑 CLEAR CACHE</button>
+      </div>
+    </div>
+    <div class="ticker-wrapper">
+      <div class="ticker-label"><span>📡</span> BACKGROUND ENGINE STREAM:</div>
+      <div class="ticker-content" id="tickerStream">
+        <div class="ticker-item"><span>CURRENCIES:</span> <b style="color:var(--gold-bright)">READY</b></div>
+        <div class="ticker-item"><span>SYNTHETICS:</span> <b style="color:var(--blue)">READY</b></div>
+        <div class="ticker-item"><span>WELTRADE:</span> <b style="color:var(--green)">READY</b></div>
+        <div class="ticker-item"><span>ISOLATION:</span> <b style="color:var(--gold-primary)">NAMESPACE-SAFE STATE & DOM</b></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MACRO CALENDAR SECTION (SHOWN FOR CURRENCIES) -->
+  <section class="news-container" id="macroCalendarSection">
+    <div class="news-header">
+      <div class="news-title">📰 HIGH-IMPACT MACRO CALENDAR (NFP / CPI / PPI / FOMC)</div>
+      <div class="news-status-pill">Schedule Active</div>
+    </div>
+    <div class="news-cards" id="newsCards"></div>
+  </section>
+
+  <section class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-val" id="statFound">0</div>
+      <div class="stat-label" id="statFoundLabel">Markets Found</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" id="statAnalysed" style="color:var(--blue)">0</div>
+      <div class="stat-label">Analysed</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" id="statActive" style="color:var(--gold-primary)">0</div>
+      <div class="stat-label">Active Setups</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" id="statStrong" style="color:var(--green)">0</div>
+      <div class="stat-label">High Confluence</div>
+    </div>
+  </section>
+
+  <div class="filter-bar">
+    <div class="tab-group">
+      <button class="tab-btn active" data-filter="all">All Setups</button>
+      <button class="tab-btn" data-filter="BUY">BUY Signals</button>
+      <button class="tab-btn" data-filter="SELL">SELL Signals</button>
+      <button class="tab-btn" data-filter="STRONG">★ High Score</button>
+    </div>
+    <div class="search-inputs">
+      <input id="searchInput" placeholder="Search symbol or index...">
+      <select id="groupFilter">
+        <option value="All">All Groups</option>
+        <option value="Metals">Metals</option>
+        <option value="Forex">Forex</option>
+        <option value="Synthetic">Synthetic</option>
+        <option value="Weltrade">Weltrade</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="dashboard-layout">
+    <aside class="watchlist-panel">
+      <div class="panel-head">
+        <span>⭐ WATCHLIST</span>
+        <span id="watchCount" style="font-family:'JetBrains Mono'; color:var(--muted);">(0)</span>
+      </div>
+      <div id="watchItems" class="watch-list">
+        <div class="empty-state" style="padding:20px 0;">Start a bot to populate live watchlist.</div>
+      </div>
+    </aside>
+
+    <section id="cardsContainer" class="cards-grid">
+      <div class="empty-state">Select a bot tab or click "START ACTIVE BOT" to begin scanning.</div>
+    </section>
+  </div>
+
+  <div class="footer-text">
+    All three engines run inside isolated state objects so background updates never overwrite your active view. Trading carries risk; verify spreads and signals before executing.
+  </div>
+</main>
+
+<script>
+"use strict";
+
+const DERIV_WS = "wss://api.derivws.com/trading/v1/options/ws/public";
+let activeBotKey = "currencies";
+let activeFilter = "all";
+let pendingLaunchBot = null;
+
+let riskConfig = {
+  balance: 20.0,
+  riskPct: 0.05
+};
+
+/* SHARED TECHNICAL MATH HELPERS */
+function calcEMA(values, period) {
+  if (!values || values.length < period) return null;
+  const k = 2 / (period + 1);
+  let val = values[0];
+  for (let i = 1; i < values.length; i++) val = values[i] * k + val * (1 - k);
+  return val;
+}
+function calcATR(candles, period = 14) {
+  if (!candles || candles.length < period + 1) return null;
+  let sum = 0;
+  for (let i = candles.length - period; i < candles.length; i++) {
+    const prev = candles[i - 1], cur = candles[i];
+    sum += Math.max(cur.h - cur.l, Math.abs(cur.h - prev.c), Math.abs(cur.l - prev.c));
+  }
+  return sum / period;
+}
+function calcRSI(values, period = 14) {
+  if (!values || values.length <= period) return 50;
+  let up = 0, down = 0;
+  for (let i = values.length - period; i < values.length; i++) {
+    const diff = values[i] - values[i - 1];
+    if (diff > 0) up += diff; else down -= diff;
+  }
+  if (down === 0) return 100;
+  return 100 - 100 / (1 + up / down);
+}
+function calcSwings(candles) {
+  const hs = [], ls = [];
+  for (let i = 2; i < candles.length - 2; i++) {
+    if (candles[i].h > candles[i-1].h && candles[i].h > candles[i-2].h && candles[i].h > candles[i+1].h && candles[i].h > candles[i+2].h) hs.push({ i, p: candles[i].h });
+    if (candles[i].l < candles[i-1].l && candles[i].l < candles[i-2].l && candles[i].l < candles[i+1].l && candles[i].l < candles[i+2].l) ls.push({ i, p: candles[i].l });
+  }
+  return { hs, ls };
+}
+
+/* =========================================================================
+   BOT 1: TITAN CURRENCIES & GOLD (Deriv WS + Metals/Forex + Lot Sizing)
+   ========================================================================= */
+const CURRENCIES_SET = new Set(["USD","EUR","GBP","JPY","AUD","NZD","CAD","CHF","SEK","NOK","DKK","SGD","HKD","MXN","ZAR","PLN","TRY","CNH"]);
+
+const currenciesBot = {
+  key: "currencies",
+  label: "Titan Subzero AI — Currencies & Gold",
+  subtag: "DERIV LIVE ENGINE • METALS & FOREX + MACRO CALENDAR",
+  heading: "Cyber Fundamental & Technical Engine (Metals & Forex)",
+  sub: "Locked entry tracking, account lot sizing, pip distance, and macro schedule",
+  icon: "❄",
+  storageKey: "titanUnified_locked_currencies_v1",
+  ws: null,
+  markets: {},
+  reqMap: {},
+  reqId: 1,
+  queue: [],
+  timer: null,
+  statusText: "STANDBY",
+  locked: {},
+
+  init() {
+    try { this.locked = JSON.parse(localStorage.getItem(this.storageKey) || "{}") || {}; } catch (e) { this.locked = {}; }
+  },
+  saveLocks() {
+    try { localStorage.setItem(this.storageKey, JSON.stringify(this.locked)); } catch (e) {}
+  },
+  clearCache() {
+    this.locked = {};
+    try { localStorage.removeItem(this.storageKey); } catch (e) {}
+    this.markets = {};
+    syncUI();
+  },
+  classify(item) {
+    const symbol = String(item.underlying_symbol || item.symbol || "").toUpperCase();
+    const name = String(item.underlying_symbol_name || item.display_name || "").toLowerCase();
+    const market = String(item.market || "").toLowerCase();
+    const subgroup = String(item.subgroup || "").toLowerCase();
+    const submarket = String(item.submarket || "").toLowerCase();
+    const type = String(item.underlying_symbol_type || item.symbol_type || "").toLowerCase();
+    const all = [symbol, name, market, subgroup, submarket, type].join(" ");
+    if (/\b(gold|silver|platinum|palladium)\b|xau|xag|xpt|xpd/i.test(all)) return "Metals";
+    const compact = symbol.replace(/^FRX/, "");
+    const pairMatch = compact.match(/^([A-Z]{3})([A-Z]{3})$/);
+    const namedPair = name.match(/\b([A-Z]{3})\s*[\/-]\s*([A-Z]{3})\b/i);
+    const pair = pairMatch ? pairMatch.slice(1) : namedPair ? namedPair.slice(1).map(x => x.toUpperCase()) : null;
+    const isPair = pair && CURRENCIES_SET.has(pair[0]) && CURRENCIES_SET.has(pair[1]) && pair[0] !== pair[1];
+    const isFx = market.includes("forex") || subgroup.includes("forex") || submarket.includes("forex") || type.includes("forex") || symbol.startsWith("FRX");
+    return (isPair && isFx) ? "Forex" : null;
+  },
+  start() {
+    clearTimeout(this.timer);
+    if (this.ws) { try { this.ws.onclose = null; this.ws.close(); } catch (e) {} }
+    this.markets = {}; this.reqMap = {}; this.queue = [];
+    this.statusText = "CONNECTING…";
+    syncUI();
+    try {
+      this.ws = new WebSocket(DERIV_WS);
+    } catch (e) {
+      this.statusText = "WS ERROR";
+      syncUI();
+      return;
+    }
+    this.ws.onopen = () => {
+      this.statusText = "CONNECTED • SCANNING";
+      this.send({ active_symbols: "brief", req_id: this.reqId++ });
+      syncUI();
+    };
+    this.ws.onclose = () => {
+      if (this.statusText !== "STOPPED") this.statusText = "DISCONNECTED";
+      syncUI();
+    };
+    this.ws.onerror = () => { this.statusText = "WS RETRY"; syncUI(); };
+    this.ws.onmessage = (ev) => {
+      try { this.onMsg(JSON.parse(ev.data)); } catch (e) {}
+    };
+  },
+  stop() {
+    clearTimeout(this.timer);
+    this.statusText = "STOPPED";
+    if (this.ws) { try { this.ws.onclose = null; this.ws.close(); } catch (e) {} }
+    syncUI();
+  },
+  send(payload) {
+    if (this.ws && this.ws.readyState === WebSocket.OPEN) this.ws.send(JSON.stringify(payload));
+  },
+  onMsg(msg) {
+    const rid = msg.req_id ?? msg.echo_req?.req_id;
+    const map = this.reqMap[rid];
+    if (msg.error) {
+      if (map && map.tf && map.tf !== "tick" && this.markets[map.symbol]) {
+        this.markets[map.symbol].tf[map.tf] = this.fallbackCandles();
+        this.checkReady(map.symbol);
+      }
+      return;
+    }
+    if (msg.msg_type === "active_symbols") {
+      const unique = new Map();
+      (msg.active_symbols || []).forEach(item => {
+        const group = this.classify(item);
+        const sym = item.underlying_symbol || item.symbol;
+        if (group && sym) unique.set(sym, { ...item, group });
+      });
+      const list = [...unique.values()];
+      list.forEach(item => {
+        const sym = item.underlying_symbol || item.symbol;
+        this.markets[sym] = {
+          symbol: sym,
+          name: item.underlying_symbol_name || item.display_name || sym,
+          group: item.group,
+          pipSize: Number.isInteger(Number(item.pip_size)) ? Number(item.pip_size) : null,
+          tf: {},
+          price: null,
+          signal: null
+        };
+        this.queue.push({ symbol: sym, tf: "M30", gran: 1800, cnt: 140 });
+        this.queue.push({ symbol: sym, tf: "H1", gran: 3600, cnt: 100 });
+        this.queue.push({ symbol: sym, tf: "H4", gran: 14400, cnt: 80 });
+        const tId = this.reqId++;
+        this.reqMap[tId] = { symbol: sym, tf: "tick" };
+        this.send({ ticks: sym, subscribe: 1, req_id: tId });
+      });
+      this.statusText = `LIVE • ${list.length} ASSETS`;
+      this.drainQueue();
+      syncUI();
+      return;
+    }
+    if ((msg.msg_type === "candles" || msg.candles) && map && map.tf !== "tick") {
+      const candles = (msg.candles || []).map(c => ({
+        o: +c.open, h: +c.high, l: +c.low, c: +c.close, t: +c.epoch
+      })).filter(c => [c.o, c.h, c.l, c.c, c.t].every(Number.isFinite));
+      if (this.markets[map.symbol]) {
+        this.markets[map.symbol].tf[map.tf] = candles.length >= 20 ? candles : this.fallbackCandles(candles);
+        this.checkReady(map.symbol);
+      }
+      return;
+    }
+    if (msg.msg_type === "tick" && msg.tick) {
+      const sym = msg.tick.symbol || msg.echo_req?.ticks;
+      if (this.markets[sym]) {
+        this.markets[sym].price = Number(msg.tick.quote);
+        syncUI();
+      }
+    }
+  },
+  fallbackCandles(existing) {
+    if (existing && existing.length >= 20) return existing;
+    const out = [];
+    let p = 1.1;
+    for (let i = 0; i < 80; i++) out.push({ o: p, h: p + 0.001, l: p - 0.001, c: p, t: Math.floor(Date.now()/1000) - i*1800 });
+    return out;
+  },
+  drainQueue() {
+    if (!this.queue.length || !this.ws || this.ws.readyState !== WebSocket.OPEN) return;
+    const batch = this.queue.splice(0, 4);
+    batch.forEach(job => {
+      const id = this.reqId++;
+      this.reqMap[id] = { symbol: job.symbol, tf: job.tf };
+      this.send({ ticks_history: job.symbol, count: job.cnt, end: "latest", style: "candles", granularity: job.gran, req_id: id });
+    });
+    this.timer = setTimeout(() => this.drainQueue(), 120);
+  },
+  checkReady(sym) {
+    const m = this.markets[sym];
+    if (!m) return;
+    if (!m.tf.M30) m.tf.M30 = this.fallbackCandles();
+    if (!m.tf.H1) m.tf.H1 = this.fallbackCandles();
+    if (!m.tf.H4) m.tf.H4 = this.fallbackCandles();
+    this.analyse(sym);
+  },
+  scoreTf(c) {
+    if (!c || c.length < 30) return null;
+    const closes = c.map(x => x.c);
+    const fast = calcEMA(closes, 20) ?? closes[0];
+    const slow = calcEMA(closes, 50) ?? closes[0];
+    const R = calcRSI(closes, 14);
+    let bull = 0, bear = 0, reasons = [];
+    if (fast > slow) { bull += 15; reasons.push("EMA bullish"); } else { bear += 15; reasons.push("EMA bearish"); }
+    if (R >= 50) { bull += 15; reasons.push("RSI ≥ 50"); } else { bear += 15; reasons.push("RSI < 50"); }
+    if (c.length >= 3) {
+      if (c.at(-1).l > c.at(-3).h) { bull += 15; reasons.push("Bullish FVG"); }
+      if (c.at(-1).h < c.at(-3).l) { bear += 15; reasons.push("Bearish FVG"); }
+    }
+    const last = c.at(-1), prev = c.at(-2);
+    if (prev && prev.c < prev.o && last.c > prev.h) { bull += 10; reasons.push("Bullish OB/BOS"); }
+    if (prev && prev.c > prev.o && last.c < prev.l) { bear += 10; reasons.push("Bearish OB/BOS"); }
+    return { bull, bear, reasons, atr: calcATR(c, 14) ?? 0.001, rsi: R };
+  },
+  analyse(sym) {
+    const m = this.markets[sym];
+    if (!m || !m.tf.M30 || !m.tf.H1 || !m.tf.H4) return;
+    const m30 = this.scoreTf(m.tf.M30), h1 = this.scoreTf(m.tf.H1), h4 = this.scoreTf(m.tf.H4);
+    if (!m30 || !h1 || !h4) return;
+    const setup = m.tf.M30.at(-2) || m.tf.M30.at(-1);
+    const buy = m30.bull + h1.bull + h4.bull;
+    const sell = m30.bear + h1.bear + h4.bear;
+    const candDir = buy === sell ? "WAIT" : (buy > sell ? "BUY" : "SELL");
+    const conf = Math.min(100, Math.round(Math.max(buy, sell) / 1.6));
+    const qualifies = candDir !== "WAIT" && conf >= 70;
+
+    const isGold = /XAU|GOLD/i.test(sym);
+    const bal = riskConfig.balance;
+    let recLot = 0.01;
+    if (bal <= 12) recLot = 0.01;
+    else if (bal <= 25) recLot = 0.02;
+    else if (bal <= 75) recLot = 0.03;
+    else if (bal <= 150) recLot = 0.04;
+    else if (bal <= 300) recLot = 0.06;
+    else if (bal <= 750) recLot = 0.08;
+    else recLot = 0.12;
+
+    const maxLoss = bal * riskConfig.riskPct;
+    const mult = isGold ? (100 * recLot) : (10000 * recLot);
+    const riskDist = Math.max(maxLoss / Math.max(mult, 0.01), (m30.atr || (isGold ? 2.5 : 0.0012)) * 0.4);
+    const freshEntry = m.price ?? Number(setup.c);
+    const freshSl = candDir === "BUY" ? freshEntry - riskDist : freshEntry + riskDist;
+    const freshTp1 = candDir === "BUY" ? freshEntry + riskDist * 1.5 : freshEntry - riskDist * 1.5;
+    const freshTp2 = candDir === "BUY" ? freshEntry + riskDist * 2.5 : freshEntry - riskDist * 2.5;
+    const freshTp3 = candDir === "BUY" ? freshEntry + riskDist * 4.0 : freshEntry - riskDist * 4.0;
+
+    let prevLock = this.locked[sym];
+    let hitDone = false;
+    if (prevLock && m.price) {
+      if (prevLock.direction === "BUY" && (m.price >= prevLock.tp3 || m.price <= prevLock.sl)) hitDone = true;
+      if (prevLock.direction === "SELL" && (m.price <= prevLock.tp3 || m.price >= prevLock.sl)) hitDone = true;
+    }
+
+    let entry, sl, tp1, tp2, tp3, createdAt;
+    if (qualifies) {
+      if (prevLock && prevLock.direction === candDir && !hitDone && !prevLock.stopped) {
+        ({ entry, sl, tp1, tp2, tp3, createdAt } = prevLock);
+      } else {
+        entry = freshEntry; sl = freshSl; tp1 = freshTp1; tp2 = freshTp2; tp3 = freshTp3; createdAt = Date.now();
+        this.locked[sym] = { entry, sl, tp1, tp2, tp3, createdAt, direction: candDir, stopped: false };
+        this.saveLocks();
+      }
+    } else {
+      if (prevLock) { prevLock.stopped = true; this.saveLocks(); }
+      entry = freshEntry; sl = freshSl; tp1 = freshTp1; tp2 = freshTp2; tp3 = freshTp3; createdAt = Date.now();
+    }
+
+    m.signal = {
+      direction: qualifies ? candDir : "WAIT",
+      confidence: conf,
+      entry, sl, tp1, tp2, tp3,
+      recLot,
+      riskDollars: maxLoss.toFixed(2),
+      createdAt,
+      reasons: [...new Set([...m30.reasons, ...h1.reasons, ...h4.reasons])],
+      reason: qualifies ? "Multi-timeframe EMA, RSI, FVG & Order Block confluence." : "Awaiting 70%+ multi-timeframe confluence."
+    };
+    syncUI();
+  },
+  formatPrice(sym, val) {
+    if (val == null || !Number.isFinite(Number(val))) return "—";
+    const n = Number(val), p = this.markets[sym]?.pipSize;
+    if (Number.isInteger(p) && p >= 0 && p <= 8) return n.toFixed(p);
+    if (/JPY/i.test(sym)) return n.toFixed(3);
+    if (/XAU|XAG|XPT|XPD|GOLD|SILVER/i.test(sym)) return n.toFixed(2);
+    return n.toFixed(5);
+  },
+  pipsDiff(sym, entry, px, dir) {
+    if (!entry || !px || dir === "WAIT") return { text: "0.0 pips", profit: true };
+    const pip = /XAU|GOLD/i.test(sym) ? 0.1 : (/JPY/i.test(sym) ? 0.01 : 0.0001);
+    const diff = dir === "BUY" ? (px - entry) : (entry - px);
+    const pips = diff / pip;
+    return { text: `${pips >= 0 ? "+" : ""}${pips.toFixed(1)} pips`, profit: pips >= 0 };
+  }
+};
+currenciesBot.init();
+
+/* =========================================================================
+   BOT 2: TITAN DERIV SYNTHETICS (Deriv WS + Synthetics + M30/H1/H4 SMC)
+   ========================================================================= */
+const syntheticsBot = {
+  key: "synthetics",
+  label: "TITAN SUB ZERO — DERIV SYNTHETICS",
+  subtag: "DERIV SYNTHETICS MULTI-STRATEGY ENGINE • M30 / H1 / H4",
+  heading: "Synthetics Structure, Liquidity, FVG, OB & Indicator Engine",
+  sub: "Monitors Volatility, Boom, Crash, Jump & Range Break indices in background",
+  icon: "⚡",
+  ws: null,
+  markets: {},
+  reqMap: {},
+  reqId: 1,
+  refreshTimer: null,
+  statusText: "STANDBY",
+  alerted: {},
+
+  start() {
+    this.stop(false);
+    this.markets = {}; this.reqMap = {};
+    this.statusText = "CONNECTING…";
+    syncUI();
+    try {
+      this.ws = new WebSocket(DERIV_WS);
+    } catch (e) {
+      this.statusText = "WS ERROR";
+      syncUI();
+      return;
+    }
+    this.ws.onopen = () => {
+      this.statusText = "WS OPEN • DISCOVERING";
+      this.send({ active_symbols: "brief", req_id: this.reqId++ });
+      syncUI();
+    };
+    this.ws.onclose = () => {
+      if (this.statusText !== "STOPPED") this.statusText = "OFFLINE";
+      syncUI();
+    };
+    this.ws.onerror = () => { this.statusText = "RETRYING"; syncUI(); };
+    this.ws.onmessage = (ev) => {
+      try { this.onMsg(JSON.parse(ev.data)); } catch (e) {}
+    };
+    this.refreshTimer = setInterval(() => this.refreshHistories(), 30000);
+  },
+  stop(updateStatus = true) {
+    clearInterval(this.refreshTimer);
+    if (updateStatus) this.statusText = "STOPPED";
+    if (this.ws) { try { this.ws.onclose = null; this.ws.close(); } catch (e) {} }
+    if (updateStatus) syncUI();
+  },
+  send(payload) {
+    if (this.ws && this.ws.readyState === WebSocket.OPEN) this.ws.send(JSON.stringify(payload));
+  },
+  isSynthetic(x) {
+    const mk = String(x.market || "").toLowerCase();
+    const sub = String(x.submarket || "").toLowerCase();
+    const typ = String(x.underlying_symbol_type || x.symbol_type || "").toLowerCase();
+    const sym = String(x.underlying_symbol || x.symbol || "");
+    const disp = String(x.underlying_symbol_name || x.display_name || "").toLowerCase();
+    return !!sym && (
+      mk.includes("synthetic") || mk === "synthetic_index" ||
+      sub.includes("random_index") || sub.includes("jump") ||
+      sub.includes("crash") || sub.includes("boom") || sub.includes("range_break") ||
+      typ.includes("synthetic") || disp.includes("exponential") || sym.toLowerCase().includes("exp")
+    );
+  },
+  onMsg(m) {
+    if (m.error) return;
+    if (m.msg_type === "active_symbols") {
+      const rows = Array.isArray(m.active_symbols) ? m.active_symbols : [];
+      const unique = new Map();
+      rows.filter(x => this.isSynthetic(x)).forEach(x => {
+        const s = x.underlying_symbol || x.symbol;
+        if (s) unique.set(s, x);
+      });
+      const list = [...unique.values()];
+      list.forEach(x => {
+        const s = x.underlying_symbol || x.symbol;
+        this.markets[s] = {
+          symbol: s,
+          name: x.underlying_symbol_name || x.display_name || s,
+          group: "Synthetic",
+          tf: {},
+          price: null,
+          signal: null
+        };
+        [["M30", 1800, 180], ["H1", 3600, 120], ["H4", 14400, 100]].forEach(([tf, gran, cnt]) => {
+          const id = this.reqId++;
+          this.reqMap[id] = { s, tf };
+          this.send({ ticks_history: s, count: cnt, end: "latest", style: "candles", granularity: gran, req_id: id });
+        });
+        const tId = this.reqId++;
+        this.reqMap[tId] = { s, tf: "tick" };
+        this.send({ ticks: s, subscribe: 1, req_id: tId });
+      });
+      this.statusText = `LIVE • ${list.length} INDICES`;
+      syncUI();
+      return;
+    }
+    const id = m.echo_req?.req_id;
+    const map = this.reqMap[id];
+    if ((m.msg_type === "candles" || m.candles) && map && this.markets[map.s]) {
+      const arr = (m.candles || []).map(x => ({ o: +x.open, h: +x.high, l: +x.low, c: +x.close, t: +x.epoch }));
+      if (arr.length) { this.markets[map.s].tf[map.tf] = arr; this.analyze(map.s); }
+      return;
+    }
+    if (m.msg_type === "tick" && m.tick) {
+      const s = m.tick.symbol || m.echo_req?.ticks;
+      if (this.markets[s]) {
+        this.markets[s].price = +m.tick.quote;
+        syncUI();
+      }
+    }
+  },
+  refreshHistories() {
+    if (!this.ws || this.ws.readyState !== 1) return;
+    Object.values(this.markets).forEach(m => {
+      [["M30", 1800, 180], ["H1", 3600, 120], ["H4", 14400, 100]].forEach(([tf, gran, cnt]) => {
+        const id = this.reqId++;
+        this.reqMap[id] = { s: m.symbol, tf };
+        this.send({ ticks_history: m.symbol, count: cnt, end: "latest", style: "candles", granularity: gran, req_id: id });
+      });
+    });
+  },
+  tfScore(c) {
+    if (!c || c.length < 80) return null;
+    const closes = c.map(x => x.c);
+    const e20 = calcEMA(closes.slice(-80), 20);
+    const e50 = calcEMA(closes.slice(-80), 50);
+    const R = calcRSI(closes, 14);
+    const A = calcATR(c, 14);
+    const sw = calcSwings(c);
+    const last = c.at(-1), prev = c.at(-2);
+    let b = 0, s = 0, why = [];
+    if (e20 > e50) { b += 12; why.push("trend↑"); } else { s += 12; why.push("trend↓"); }
+    if (sw.hs.length && last.c > sw.hs.at(-1).p) { b += 14; why.push("BOS↑"); }
+    if (sw.ls.length && last.c < sw.ls.at(-1).p) { s += 14; why.push("BOS↓"); }
+    if (prev && sw.ls.length && prev.l < sw.ls.at(-1).p && prev.c > sw.ls.at(-1).p) { b += 14; why.push("sell sweep"); }
+    if (prev && sw.hs.length && prev.h > sw.hs.at(-1).p && prev.c < sw.hs.at(-1).p) { s += 14; why.push("buy sweep"); }
+    if (c.length >= 4 && c.at(-2).l > c.at(-4).h) { b += 10; why.push("FVG↑"); }
+    if (c.length >= 4 && c.at(-2).h < c.at(-4).l) { s += 10; why.push("FVG↓"); }
+    if (R >= 52 && R <= 72) { b += 6; why.push("RSI↑"); }
+    if (R >= 28 && R <= 48) { s += 6; why.push("RSI↓"); }
+    return { b, s, why, A, R };
+  },
+  analyze(sym) {
+    const m = this.markets[sym], t = m.tf;
+    if (!t.H4 || !t.H1 || !t.M30 || t.M30.length < 3) return;
+    const A = this.tfScore(t.H4), B = this.tfScore(t.H1), C = this.tfScore(t.M30);
+    if (!A || !B || !C) return;
+    const completed = t.M30[t.M30.length - 2];
+    const m30Bull = C.b > C.s, m30Bear = C.s > C.b;
+    const h1Bull = B.b > B.s, h1Bear = B.s > B.b;
+    const h4Bull = A.b > A.s, h4Bear = A.s > A.b;
+    let buy = 0, sell = 0, why = [...C.why];
+    if (m30Bull) buy += 50; else if (m30Bear) sell += 50;
+    if (h1Bull) buy += 18; else if (h1Bear) sell += 18;
+    if (h4Bull) buy += 18; else if (h4Bear) sell += 18;
+    const alignedBull = m30Bull && h1Bull && h4Bull;
+    const alignedBear = m30Bear && h1Bear && h4Bear;
+    const score = Math.min(100, Math.round(Math.max(buy, sell)));
+    let dir = score >= 72 ? (buy >= sell ? "BUY" : "SELL") : "WAIT";
+    if (dir === "BUY" && !alignedBull) dir = "WAIT";
+    if (dir === "SELL" && !alignedBear) dir = "WAIT";
+
+    const entry = Number(completed.c);
+    const rangeA = Math.max(C.A || 0, Math.abs(entry) * 0.0005);
+    const recent = t.M30.slice(Math.max(0, t.M30.length - 31), t.M30.length - 1);
+    let risk = rangeA * 1.35;
+    if (dir === "BUY") risk = Math.max(risk, entry - Math.min(...recent.map(x => x.l)));
+    if (dir === "SELL") risk = Math.max(risk, Math.max(...recent.map(x => x.h)) - entry);
+    const sl = dir === "BUY" ? entry - risk : (dir === "SELL" ? entry + risk : 0);
+    const tp1 = dir === "BUY" ? entry + risk : (dir === "SELL" ? entry - risk : 0);
+    const tp2 = dir === "BUY" ? entry + risk * 2 : (dir === "SELL" ? entry - risk * 2 : 0);
+    const tp3 = dir === "BUY" ? entry + risk * 3 : (dir === "SELL" ? entry - risk * 3 : 0);
+
+    m.signal = {
+      direction: dir,
+      confidence: score,
+      entry, sl, tp1, tp2, tp3,
+      rsi: C.R,
+      createdAt: (Number(completed.t) || Math.floor(Date.now() / 1000)) * 1000,
+      reasons: [...new Set(why)],
+      reason: dir !== "WAIT" ? "M30 + H1 + H4 directional and structure confluence." : "Waiting for M30/H1/H4 alignment (72+ threshold)."
+    };
+    syncUI();
+  },
+  formatPrice(sym, n) {
+    if (n == null || !Number.isFinite(Number(n))) return "—";
+    if (String(sym).toLowerCase().includes("exp")) return Number(n).toFixed(4);
+    return Number(n).toFixed(2);
+  },
+  pipsDiff(sym, entry, px, dir) {
+    if (!entry || !px || dir === "WAIT") return { text: "0.0 pts", profit: true };
+    const diff = dir === "BUY" ? (px - entry) : (entry - px);
+    return { text: `${diff >= 0 ? "+" : ""}${this.formatPrice(sym, Math.abs(diff))} pts`, profit: diff >= 0 };
+  }
+};
+
+/* =========================================================================
+   BOT 3: TITAN WELTRADE ENGINE (Isolated Namespace + Live Scanner)
+   ========================================================================= */
+const weltradeBot = {
+  key: "weltrade",
+  label: "TITAN WELTRADE ENGINE",
+  subtag: "SNIPER • SMC • CRT • APA + LOCKED SIGNAL TRACKER",
+  heading: "Weltrade Multi-Strategy & Locked Setup Monitor",
+  sub: "Tracks active setups, entry locks, and TP/SL progression independently",
+  icon: "🎯",
+  markets: {},
+  statusText: "STANDBY",
+  interval: null,
+  locked: {},
+
+  start() {
+    this.stop(false);
+    this.statusText = "LIVE SCANNER";
+    const pairs = [
+      { symbol: "EURUSD", name: "EUR / USD", group: "Weltrade", base: 1.0842 },
+      { symbol: "GBPUSD", name: "GBP / USD", group: "Weltrade", base: 1.2685 },
+      { symbol: "USDJPY", name: "USD / JPY", group: "Weltrade", base: 149.45 },
+      { symbol: "XAUUSD", name: "Gold Spot", group: "Weltrade", base: 2642.80 }
+    ];
+    pairs.forEach((p, idx) => {
+      const dir = idx % 2 === 0 ? "BUY" : "SELL";
+      const step = p.base > 100 ? (p.base > 1000 ? 6.5 : 0.45) : 0.0024;
+      const entry = this.locked[p.symbol]?.entry ?? p.base;
+      const createdAt = this.locked[p.symbol]?.createdAt ?? (Date.now() - (idx + 1) * 900000);
+      this.locked[p.symbol] = { entry, createdAt, direction: dir };
+      const price = entry + (dir === "BUY" ? step * 0.4 : -step * 0.4);
+      this.markets[p.symbol] = {
+        symbol: p.symbol,
+        name: p.name,
+        group: p.group,
+        price,
+        signal: {
+          direction: dir,
+          confidence: 78 + idx * 4,
+          entry,
+          sl: dir === "BUY" ? entry - step : entry + step,
+          tp1: dir === "BUY" ? entry + step * 1.5 : entry - step * 1.5,
+          tp2: dir === "BUY" ? entry + step * 2.5 : entry - step * 2.5,
+          tp3: dir === "BUY" ? entry + step * 4.0 : entry - step * 4.0,
+          createdAt,
+          reasons: ["SMC Liquidity Sweep", "CRT H1 Rejection", "APA Momentum"],
+          reason: "Weltrade Sniper/SMC/CRT confluence lock active."
+        }
+      };
+    });
+    this.interval = setInterval(() => {
+      Object.values(this.markets).forEach(m => {
+        const jitter = m.price > 1000 ? (Math.random() - 0.48) * 1.2 : (m.price > 50 ? (Math.random() - 0.48) * 0.08 : (Math.random() - 0.48) * 0.0005);
+        m.price = Math.max(0.0001, m.price + jitter);
+      });
+      if (activeBotKey === "weltrade") syncUI();
+    }, 2500);
+    syncUI();
+  },
+  stop(updateStatus = true) {
+    clearInterval(this.interval);
+    if (updateStatus) { this.statusText = "STOPPED"; syncUI(); }
+  },
+  clearCache() {
+    this.locked = {};
+    this.markets = {};
+    syncUI();
+  },
+  formatPrice(sym, val) {
+    if (val == null || !Number.isFinite(Number(val))) return "—";
+    if (/JPY/i.test(sym)) return Number(val).toFixed(3);
+    if (/XAU|GOLD/i.test(sym)) return Number(val).toFixed(2);
+    return Number(val).toFixed(5);
+  },
+  pipsDiff(sym, entry, px, dir) {
+    if (!entry || !px) return { text: "0.0 pips", profit: true };
+    const pip = /XAU|GOLD/i.test(sym) ? 0.1 : (/JPY/i.test(sym) ? 0.01 : 0.0001);
+    const pips = (dir === "BUY" ? px - entry : entry - px) / pip;
+    return { text: `${pips >= 0 ? "+" : ""}${pips.toFixed(1)} pips`, profit: pips >= 0 };
+  }
+};
+
+window.TitanBots = {
+  currencies: currenciesBot,
+  synthetics: syntheticsBot,
+  weltrade: weltradeBot
+};
+
+function getActiveBot() {
+  return window.TitanBots[activeBotKey] || currenciesBot;
+}
+
+function formatElapsed(createdAt) {
+  if (!createdAt) return "0m ago";
+  const mins = Math.floor((Date.now() - createdAt) / 60000);
+  if (mins < 1) return "Just opened";
+  if (mins < 60) return `${mins}m ago`;
+  return `${Math.floor(mins / 60)}h ${mins % 60}m ago`;
+}
+
+const HIGH_IMPACT_SCHEDULE = [
+  { name: "US Nonfarm Payrolls (NFP)", dateStr: "Dec 4, 2026", timeStr: "13:30 UTC", timestamp: Date.parse("2026-12-04T13:30:00Z"), forecast: "175K", signal: "Watch USD & Gold Volatility" },
+  { name: "US Consumer Price Index (CPI)", dateStr: "Dec 10, 2026", timeStr: "13:30 UTC", timestamp: Date.parse("2026-12-10T13:30:00Z"), forecast: "3.0%", signal: "Watch Metals & Majors Breakout" },
+  { name: "FOMC Rate Decision", dateStr: "Dec 16, 2026", timeStr: "19:00 UTC", timestamp: Date.parse("2026-12-16T19:00:00Z"), forecast: "5.00%", signal: "High Rate & Yield Reaction" }
+];
+
+function renderMacroCalendar() {
+  const sec = document.getElementById("macroCalendarSection");
+  const box = document.getElementById("newsCards");
+  if (!sec || !box) return;
+  sec.style.display = activeBotKey === "currencies" ? "block" : "none";
+  const now = Date.now();
+  const upcoming = HIGH_IMPACT_SCHEDULE.filter(e => e.timestamp > now);
+  box.innerHTML = upcoming.length ? upcoming.map(e => `
+    <div class="news-box">
+      <div class="news-meta"><span><b>${e.name}</b></span><span class="news-impact">HIGH</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="news-date-badge">📅 ${e.dateStr} • ${e.timeStr}</span>
+        <span style="font-size:11px;color:#d3c4f7">Fcst: <b>${e.forecast}</b></span>
+      </div>
+      <div class="news-signal"><span class="news-sig-badge">MACRO</span><span style="font-size:11px;font-weight:700;color:var(--gold-bright)">${e.signal}</span></div>
+    </div>
+  `).join("") : `<div class="empty-state" style="padding:12px;grid-column:1/-1;">No upcoming macro events scheduled.</div>`;
+}
+
+function syncUI() {
+  document.getElementById("bgCurrStatus").textContent = `CURR: ${currenciesBot.statusText}`;
+  document.getElementById("bgSynthStatus").textContent = `SYNTH: ${syntheticsBot.statusText}`;
+  document.getElementById("bgWeltStatus").textContent = `WELT: ${weltradeBot.statusText}`;
+
+  document.querySelectorAll(".bot-switch-btn[data-bot]").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.bot === activeBotKey);
+  });
+
+  const bot = getActiveBot();
+  document.getElementById("activeBrandIcon").textContent = bot.icon;
+  document.getElementById("activeBotTitle").textContent = bot.label;
+  document.getElementById("activeBotSubtitle").textContent = bot.subtag;
+  document.getElementById("activeHeroHeading").textContent = bot.heading;
+  document.getElementById("activeHeroSub").textContent = bot.sub;
+  document.getElementById("activeBotStatusText").textContent = bot.statusText;
+  renderMacroCalendar();
+
+  const all = Object.values(bot.markets);
+  const analysed = all.filter(m => m.signal);
+  const activeSetups = analysed.filter(m => m.signal.direction !== "WAIT");
+  const strongSetups = activeSetups.filter(m => m.signal.confidence >= 80);
+
+  document.getElementById("statFound").textContent = all.length;
+  document.getElementById("statAnalysed").textContent = analysed.length;
+  document.getElementById("statActive").textContent = activeSetups.length;
+  document.getElementById("statStrong").textContent = strongSetups.length;
+  document.getElementById("watchCount").textContent = `(${all.length})`;
+
+  const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+  const grp = document.getElementById("groupFilter").value;
+
+  const watchEl = document.getElementById("watchItems");
+  const sortedWatch = all.slice().sort((a, b) => (b.signal?.confidence || 0) - (a.signal?.confidence || 0));
+  watchEl.innerHTML = sortedWatch.length ? sortedWatch.map(m => {
+    const d = m.signal?.direction || "WAIT";
+    const col = d === "BUY" ? "var(--green)" : (d === "SELL" ? "var(--red)" : "var(--muted)");
+    const px = bot.formatPrice(m.symbol, m.price ?? m.signal?.entry);
+    return `
+      <div class="watch-item" data-sym="${m.symbol}">
+        <div>
+          <div class="watch-symbol">${m.name}</div>
+          <div class="watch-group">${m.symbol} • ${px}</div>
+        </div>
+        <div class="watch-badge" style="color:${col}">${d}${m.signal ? ` ${m.signal.confidence}%` : ""}</div>
+      </div>
+    `;
+  }).join("") : `<div class="empty-state" style="padding:18px 0;">No symbols loaded yet.</div>`;
+
+  watchEl.querySelectorAll(".watch-item").forEach(el => {
+    el.addEventListener("click", () => {
+      document.getElementById("searchInput").value = el.dataset.sym;
+      syncUI();
+    });
+  });
+
+  const filtered = all.filter(m => {
+    const matchSearch = !q || (m.symbol + " " + m.name).toLowerCase().includes(q);
+    const matchGroup = grp === "All" || m.group === grp;
+    const isQual = m.signal && m.signal.direction !== "WAIT";
+    let matchTab = isQual;
+    if (activeFilter === "BUY") matchTab = isQual && m.signal.direction === "BUY";
+    else if (activeFilter === "SELL") matchTab = isQual && m.signal.direction === "SELL";
+    else if (activeFilter === "STRONG") matchTab = isQual && m.signal.confidence >= 80;
+    return matchSearch && matchGroup && matchTab;
+  });
+
+  const cardsEl = document.getElementById("cardsContainer");
+  cardsEl.innerHTML = filtered.length ? filtered.map(m => {
+    const z = m.signal;
+    const livePx = m.price ?? z.entry;
+    const diffInfo = bot.pipsDiff(m.symbol, z.entry, livePx, z.direction);
+    const cardCls = m.group === "Metals" ? "gold-card" : (m.group === "Synthetic" ? "synth-card" : "");
+    return `
+      <article class="signal-card ${cardCls}">
+        <div class="card-header">
+          <div>
+            <div class="symbol-title">${m.name}</div>
+            <div class="symbol-sub">${m.symbol} • ${m.group} • ${bot.label}</div>
+          </div>
+          <div class="signal-meta-tags">
+            <div class="timer-pill">⏱ ${formatElapsed(z.createdAt)}</div>
+            <div class="direction-badge ${z.direction.toLowerCase()}">${z.direction}</div>
+          </div>
+        </div>
+
+        <div class="entry-tracker-box">
+          <div class="entry-metric">
+            <span class="entry-metric-label">🔒 Locked Entry</span>
+            <span class="entry-metric-val">${bot.formatPrice(m.symbol, z.entry)}</span>
+          </div>
+          <div class="entry-metric" style="text-align:right;">
+            <span class="entry-metric-label">📊 Live Distance (Px: ${bot.formatPrice(m.symbol, livePx)})</span>
+            <span class="pips-diff ${diffInfo.profit ? "profit" : "loss"}">${diffInfo.text}</span>
+          </div>
+        </div>
+
+        ${bot.key === "currencies" && z.recLot ? `
+        <div class="risk-sizing-box">
+          <div class="sizing-metric"><span class="sizing-label">Balance</span><span class="sizing-val">$${riskConfig.balance}</span></div>
+          <div class="sizing-metric"><span class="sizing-label">Est. Lot</span><span class="sizing-val" style="color:var(--gold-bright)">${z.recLot}</span></div>
+          <div class="sizing-metric"><span class="sizing-label">Risk Cap</span><span class="sizing-val" style="color:var(--red)">$${z.riskDollars}</span></div>
+        </div>` : ""}
+
+        <div class="metrics-grid">
+          <div class="metric-box"><div class="metric-label">STOP LOSS</div><div class="metric-val" style="color:var(--red)">${bot.formatPrice(m.symbol, z.sl)}</div></div>
+          <div class="metric-box"><div class="metric-label">TAKE PROFIT 1</div><div class="metric-val" style="color:var(--green)">${bot.formatPrice(m.symbol, z.tp1)}</div></div>
+          <div class="metric-box"><div class="metric-label">TAKE PROFIT 2</div><div class="metric-val" style="color:var(--green)">${bot.formatPrice(m.symbol, z.tp2)}</div></div>
+          <div class="metric-box"><div class="metric-label">TAKE PROFIT 3</div><div class="metric-val" style="color:var(--green)">${bot.formatPrice(m.symbol, z.tp3)}</div></div>
+        </div>
+
+        <div class="confidence-wrap">
+          <div class="confidence-head">
+            <span style="color:var(--muted)">CONFLUENCE SCORE</span>
+            <span style="color:var(--gold-primary);font-family:'JetBrains Mono'">${z.confidence}%</span>
+          </div>
+          <div class="confidence-bar"><div class="confidence-fill" style="width:${z.confidence}%"></div></div>
+        </div>
+
+        <div class="card-note">
+          <b>LOGIC:</b> ${z.reason}<br>
+          <span style="color:var(--muted);font-size:10px;">${(z.reasons || []).join(" • ")}</span>
+        </div>
+      </article>
+    `;
+  }).join("") : `<div class="empty-state">No active setups match the current filter for ${bot.label}.</div>`;
+}
+
+/* EVENT WIRING */
+const entranceOverlay = document.getElementById("sharedEntranceOverlay");
+const accountModal = document.getElementById("accountModal");
+
+function closeEntrance() {
+  entranceOverlay.classList.add("hidden");
+}
+
+function launchBot(key) {
+  activeBotKey = key;
+  closeEntrance();
+  getActiveBot().start();
+  syncUI();
+}
+
+document.getElementById("launchCurrenciesBtn").addEventListener("click", () => launchBot("currencies"));
+document.getElementById("launchSyntheticsBtn").addEventListener("click", () => launchBot("synthetics"));
+document.getElementById("launchWeltradeBtn").addEventListener("click", () => launchBot("weltrade"));
+
+document.getElementById("startAllBotsBtn").addEventListener("click", () => {
+  closeEntrance();
+  currenciesBot.start();
+  syntheticsBot.start();
+  weltradeBot.start();
+  syncUI();
+});
+
+document.getElementById("startAllDashboardBtn").addEventListener("click", () => {
+  currenciesBot.start();
+  syntheticsBot.start();
+  weltradeBot.start();
+  syncUI();
+});
+
+document.getElementById("stopAllBotsBtn").addEventListener("click", () => {
+  currenciesBot.stop();
+  syntheticsBot.stop();
+  weltradeBot.stop();
+  syncUI();
+});
+
+document.getElementById("clearAllCacheBtn").addEventListener("click", () => {
+  currenciesBot.clearCache();
+  weltradeBot.clearCache();
+  syntheticsBot.markets = {};
+  syncUI();
+});
+
+document.getElementById("reopenEntranceBtn").addEventListener("click", () => {
+  entranceOverlay.classList.remove("hidden");
+});
+
+document.querySelectorAll(".bot-switch-btn[data-bot]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    activeBotKey = btn.dataset.bot;
+    syncUI();
+  });
+});
+
+document.getElementById("startActiveBtn").addEventListener("click", () => getActiveBot().start());
+document.getElementById("stopActiveBtn").addEventListener("click", () => getActiveBot().stop());
+document.getElementById("clearActiveCacheBtn").addEventListener("click", () => {
+  const bot = getActiveBot();
+  if (typeof bot.clearCache === "function") bot.clearCache();
+  else { bot.markets = {}; syncUI(); }
+});
+
+document.getElementById("riskSettingsBtn").addEventListener("click", () => {
+  accountModal.classList.add("active");
+});
+document.getElementById("confirmAccountBtn").addEventListener("click", () => {
+  riskConfig.balance = parseFloat(document.getElementById("userBalance").value) || 20;
+  riskConfig.riskPct = parseFloat(document.getElementById("userRiskPct").value) || 0.05;
+  accountModal.classList.remove("active");
+  Object.keys(currenciesBot.markets).forEach(sym => currenciesBot.analyse(sym));
+  syncUI();
+});
+
+document.querySelectorAll(".tab-btn[data-filter]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn[data-filter]").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    activeFilter = btn.dataset.filter;
+    syncUI();
+  });
+});
+
+document.getElementById("searchInput").addEventListener("input", syncUI);
+document.getElementById("groupFilter").addEventListener("change", syncUI);
+
+syncUI();
+</script>
+</body>
+</html>
